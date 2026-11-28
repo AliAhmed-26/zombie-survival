@@ -9,21 +9,47 @@ Game::Game( // player
 {
 }
 
-Vector2 getRandomPosition()
+Vector2 Game::getRandomPosition()
 {
-    return {
-        (float)(rand() % 1600),
-        (float)(rand() % 850)};
+    Vector2 randomPostion;
+    bool isInside = false;
+
+    do
+    {
+        randomPostion = {
+            -30.0f,
+            (float)(rand() % 900)};
+        isInside = false;
+
+        for (const auto &obstacle : map.getObstacles())
+        {
+            if (CheckCollisionPointRec(randomPostion, obstacle))
+            {
+                isInside = true;
+                break;
+            }
+        }
+
+    } while (isInside);
+
+    return randomPostion;
+}
+
+void Game::getRandomZombie()
+{
+    float randomZombie = rand() % 2;
+    if (randomZombie == 0)
+    {
+        zombies.push_back(std::make_unique<WeakZombie>(getRandomPosition()));
+    }
+    else
+    {
+        zombies.push_back(std::make_unique<StrongZombie>(getRandomPosition()));
+    }
 }
 
 void Game::play()
 {
-    for (int i = 0; i < 5; i++)
-        weakZombies.emplace_back(getRandomPosition());
-
-    for (int i = 0; i < 3; i++)
-        strongZombies.emplace_back(getRandomPosition());
-
     while (!WindowShouldClose())
     {
         float timeFrame = GetFrameTime();
@@ -49,39 +75,78 @@ void Game::play()
         player.move(timeFrame, map.getObstacles());
         player.rotateTowardsMouse();
 
-        for (auto &zombie : weakZombies)
+        sendZombieTimer += timeFrame;
+        if (sendZombieTimer >= sendZombieInterval)
         {
-            zombie.followPlayer(player.getPosition(), timeFrame);
-            zombie.move(timeFrame, map.getObstacles());
+            if (zombies.size() <= maxZombies)
+            {
+                getRandomZombie();
+            }
+            sendZombieTimer = 0;
         }
 
-        for (auto &zombie : strongZombies)
+        for (auto &zombie : zombies)
         {
-            zombie.followPlayer(player.getPosition(), timeFrame);
-            zombie.move(timeFrame, map.getObstacles());
+            zombie->followPlayer(player.getPosition(), timeFrame);
+            zombie->move(timeFrame, map.getObstacles());
         }
-
         for (auto &bullet : bullets)
         {
             bullet.Update(timeFrame);
         }
 
+        for (auto &bullet : bullets)
+        {
+            if (!bullet.IsActive())
+            {
+                continue;
+            }
+
+            for (auto zombie = zombies.begin(); zombie != zombies.end();)
+            {
+                if (CheckCollisionCircleRec(bullet.GetPosition(), bullet.GetRadius(), (*zombie)->getBounds()))
+                {
+                    zombie = zombies.erase(zombie);
+                    bullet.Deactivate();
+                    break;
+                }
+                else
+                {
+                    zombie++;
+                }
+            }
+        }
+
+        for (auto &zombie : zombies)
+        {
+            zombie->updateCooldown(timeFrame);
+
+            if (zombie->canAttack() &&
+                CheckCollisionRecs(zombie->getBounds(), player.getPlayer()))
+            {
+                player.takeDamage(zombie->getDamage());
+                zombie->startAttackCooldown();
+            }
+        }
         // DRAW
         BeginDrawing();
+
         ClearBackground(BLACK);
 
         map.draw();
         player.draw();
 
-        for (auto &zombie : weakZombies)
-            zombie.draw();
-
-        for (auto &zombie : strongZombies)
-            zombie.draw();
+        for (auto &zombie : zombies)
+        {
+            zombie->draw();
+        }
 
         for (auto &bullet : bullets)
+        {
             bullet.Draw();
+        }
 
+        player.drawHealthBar();
         EndDrawing();
     }
 }

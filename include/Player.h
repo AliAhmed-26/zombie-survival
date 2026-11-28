@@ -47,4 +47,6 @@ public:
 
     // DRAW THE PLAYER
     void draw() const override;
+
+    void drawHealthBar() const;
 };

@@ -25,9 +25,9 @@ int main()
             // Weapon
             "Pistol",
             25,
-            60.0f,
-            600.0f,
             1.0f,
+            600.0f,
+            2.0f,
             12,
             60);
 
@@ -35,6 +35,7 @@ int main()
     }
 
     CloseWindow();
+    // should not erase it should decrese health of the zombie
 
     return 0;
 }

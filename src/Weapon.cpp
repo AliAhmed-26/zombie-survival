@@ -92,7 +92,7 @@ bool Weapon::Fire(Vector2 origin, Vector2 target, std::vector<Bullet> &bullets)
     // if (Vector2Length(Vector2Subtract(target, origin)) == 0.0f)
     //     return false;
 
-    bullets.emplace_back(origin, target, bulletSpeed, damage, 40.0f);
+    bullets.emplace_back(origin, target, bulletSpeed, damage, 20.0f);
     ammo.Consume();
     fireCooldown = 1.0f / fireRate;
     return true;

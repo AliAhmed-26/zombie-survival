@@ -47,7 +47,7 @@ void Bullet::Draw() const
         return;
 
     // direction se goli ka angle (degrees)
-    float angle = atan2f(direction.y, direction.x) * RAD2DEG+45.0f;
+    float angle = atan2f(direction.y, direction.x) * RAD2DEG + 45.0f;
 
     Rectangle src = {0, 0, (float)texture.width, (float)texture.height};
     Rectangle dst = {
@@ -55,9 +55,10 @@ void Bullet::Draw() const
         position.y,
         radius * 2,
         radius * 2};
-    Vector2 origin = {dst.width / 2, dst.height / 2}; 
+    Vector2 origin = {dst.width / 2, dst.height / 2};
 
     DrawTexturePro(texture, src, dst, origin, angle, WHITE);
+    // DrawCircle(position.x, position.y, radius, RED);
 }
 
 bool Bullet::IsActive() const { return active; }

@@ -9,6 +9,7 @@ protected:
     float height;
     unsigned int damage;
     Vector2 movementDirection{0, 0};
+    float attackCooldown = 0.0f;
 
 public:
     Enemy(
@@ -28,6 +29,12 @@ public:
     //Getter Functions
     float getWidth() const;
     float getHeight() const;
+    unsigned int getDamage()const;
+
+    void updateCooldown(float dt);
+    
+    bool canAttack() const ;
+    void startAttackCooldown()  ;
 
     //To move enemy towards player
     void followPlayer(Vector2 playerPosition, float dt);

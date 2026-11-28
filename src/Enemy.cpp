@@ -39,6 +39,11 @@ float Enemy::getHeight() const
     return height;
 }
 
+unsigned int Enemy::getDamage() const
+{
+    return damage;
+}
+
 // MOVE ENEMY TOWARDS PLAYER
 void Enemy::followPlayer(Vector2 playerPosition, float dt)
 {
@@ -99,6 +104,7 @@ void Enemy::move(float dt, const std::vector<Rectangle> &obstacles)
     // Try moving horizontally
     Rectangle nextBounds = getBounds();
     nextBounds.x += moveX;
+    nextBounds.y += moveY;
 
     if (canMoveTo(nextBounds, obstacles))
     {
@@ -106,13 +112,41 @@ void Enemy::move(float dt, const std::vector<Rectangle> &obstacles)
     }
 
     // Try moving vertically
-    nextBounds = getBounds();
-    nextBounds.y += moveY;
 
-    if (canMoveTo(nextBounds, obstacles))
+    else
     {
-        position.y += moveY;
+        nextBounds = getBounds();
+        nextBounds.x += moveX;
+        if (canMoveTo(nextBounds, obstacles))
+        {
+            position.x += moveX;
+        }
+
+        nextBounds = getBounds();
+        nextBounds.y += moveY;
+
+        if (canMoveTo(nextBounds, obstacles))
+        {
+            position.y += moveY;
+        }
     }
-    
+
     checkBoundary();
+}
+
+bool Enemy::canAttack() const
+{
+    return attackCooldown <= 0.0f;
+}
+
+void Enemy::startAttackCooldown()
+{
+    attackCooldown = 2.0f;
+}
+
+void Enemy::updateCooldown(float dt)
+{
+
+    if (attackCooldown > 0.0f)
+        attackCooldown -= dt;
 }

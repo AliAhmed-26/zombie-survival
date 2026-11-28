@@ -157,6 +157,71 @@ void Player::draw() const
     // DrawCircle(300, 300, 50, RED);
 }
 
+// DRAW HEALTH BAR AT TOP-LEFT OF THE SCREEN
+void Player::drawHealthBar() const
+{
+    const float barWidth = 360.0f;
+    const float barHeight = 24.0f;
+    const float barX = (GetScreenWidth() - barWidth) / 2.0f;
+    const float barY = 28.0f;
+
+    float ratio = 0.0f;
+    if (maxHealth > 0)
+        ratio = (float)health / (float)maxHealth;
+
+    if (ratio < 0.0f)
+        ratio = 0.0f;
+    if (ratio > 1.0f)
+        ratio = 1.0f;
+
+    Color fill = GREEN;
+    if (ratio <= 0.5f)
+        fill = ORANGE;
+    if (ratio <= 0.25f)
+        fill = RED;
+
+    // Health label, centered above the bar
+    const char *label = "HEALTH";
+    DrawText(
+        label,
+        (GetScreenWidth() - MeasureText(label, 18)) / 2,
+        6,
+        18,
+        WHITE);
+
+    // Bar background and health fill
+    DrawRectangleRounded(
+        {barX, barY, barWidth, barHeight},
+        0.35f,
+        8,
+        DARKGRAY);
+
+    if (ratio > 0.0f)
+    {
+        DrawRectangleRounded(
+            {barX, barY, barWidth * ratio, barHeight},
+            0.35f,
+            8,
+            fill);
+    }
+
+    // Border
+    DrawRectangleLinesEx(
+        {barX, barY, barWidth, barHeight},
+        2.0f,
+        WHITE);
+
+    // Health value centered inside the bar
+    const char *healthText = TextFormat("%d / %d", (int)health, (int)maxHealth);
+
+    DrawText(
+        healthText,
+        (GetScreenWidth() - MeasureText(healthText, 16)) / 2,
+        barY + 4,
+        16,
+        WHITE);
+}
+
 // DESCTRUCT THE PLAYER
 Player::~Player()
 {
