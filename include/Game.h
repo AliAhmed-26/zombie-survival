@@ -10,10 +10,10 @@
 
 class Game
 {
-    private:
+private:
     Map map;
     Player player;
-    
+
     std::vector<std::unique_ptr<Zombie>> zombies;
     Weapon weapon;
     std::vector<Bullet> bullets;
@@ -21,7 +21,6 @@ class Game
     float sendZombieTimer = 0.0f;
     float sendZombieInterval = 5.0f;
     int maxZombies = 80;
-    
 
 public:
     Game(
@@ -31,6 +30,15 @@ public:
         const std::string &name_weapon = "Pistol", int damage_weapon = 25, float fireRate_weapon = 3.0f, float bulletSpeed_weapon = 600.0f, float reloadTime_weapon = 1.5f, int magazineSize_weapon = 12, int maxReserve_weapon = 60);
 
     Vector2 getRandomPosition();
+    void handleInput();
+    void update(float deltaTime);
+    void updateZombies(float deltaTime);
+    void updateBullets(float deltaTime);
+    void checkBulletCollisions();
+    void checkZombieAttacks(float deltaTime);
+    void draw();
     void getRandomZombie();
     void play();
+    void drawAmmo() const;
+    void drawGameTitle() const;
 };

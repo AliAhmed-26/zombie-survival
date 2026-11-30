@@ -160,10 +160,10 @@ void Player::draw() const
 // DRAW HEALTH BAR AT TOP-LEFT OF THE SCREEN
 void Player::drawHealthBar() const
 {
-    const float barWidth = 360.0f;
-    const float barHeight = 24.0f;
-    const float barX = (GetScreenWidth() - barWidth) / 2.0f;
-    const float barY = 28.0f;
+    const float panelWidth = 260.0f;
+    const float panelHeight = 75.0f;
+    const float panelY = 20.0f;
+    const float panelX = 20.0f;
 
     float ratio = 0.0f;
     if (maxHealth > 0)
@@ -181,45 +181,43 @@ void Player::drawHealthBar() const
         fill = RED;
 
     // Health label, centered above the bar
-    const char *label = "HEALTH";
-    DrawText(
-        label,
-        (GetScreenWidth() - MeasureText(label, 18)) / 2,
-        6,
-        18,
-        WHITE);
 
     // Bar background and health fill
     DrawRectangleRounded(
-        {barX, barY, barWidth, barHeight},
-        0.35f,
+        {panelX, panelY, panelWidth, panelHeight},
+        0.15f,
         8,
-        DARKGRAY);
+        Fade(DARKGRAY, 0.9f));
 
+    // Health bar background
+    DrawRectangleRounded(
+        {panelX + 15, panelY + 43, panelWidth - 30, 12},
+        0.5f,
+        8,
+        GRAY);
+
+    // Health fill
     if (ratio > 0.0f)
     {
         DrawRectangleRounded(
-            {barX, barY, barWidth * ratio, barHeight},
-            0.35f,
+            {panelX + 15, panelY + 43, (panelWidth - 30) * ratio, 12},
+            0.5f,
             8,
             fill);
     }
 
     // Border
     DrawRectangleLinesEx(
-        {barX, barY, barWidth, barHeight},
+        {panelX, panelY, panelWidth, panelHeight},
         2.0f,
         WHITE);
 
     // Health value centered inside the bar
+    DrawText("HEALTH", panelX + 15, panelY + 10, 14, LIGHTGRAY);
+
     const char *healthText = TextFormat("%d / %d", (int)health, (int)maxHealth);
 
-    DrawText(
-        healthText,
-        (GetScreenWidth() - MeasureText(healthText, 16)) / 2,
-        barY + 4,
-        16,
-        WHITE);
+    DrawText(healthText, panelX + 15, panelY + 25, 16, WHITE);
 }
 
 // DESCTRUCT THE PLAYER
