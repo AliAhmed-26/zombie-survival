@@ -7,6 +7,7 @@
 #include "Ammo.h"
 #include "Bullet.h"
 #include <memory>
+#include "GameOverScreen.h"
 
 class Game
 {
@@ -22,6 +23,11 @@ private:
     float sendZombieInterval = 1.0f;
     int maxZombies = 80;
     int score = 0;
+    GameOverScreen gameOverScreen;
+    bool gameOver = false;
+    bool scoreSaved = false;
+    std::string username;
+    bool waitForMouseRelease = false;
 
 public:
     Game(
@@ -43,4 +49,6 @@ public:
     void drawAmmo() const;
     void drawGameTitle() const;
     void drawScore() const;
+    void ResetGame();
+    void setUsername(const std::string &name);
 };

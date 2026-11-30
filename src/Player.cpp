@@ -226,3 +226,17 @@ Player::~Player()
     // UNLOAD THE PLAYER FROM GPU
     UnloadTexture(playerTexture);
 }
+
+void Player::reset()
+{
+    health = maxHealth;
+
+    position = {
+        GetScreenWidth() / 2.0f - width / 2.0f,
+        GetScreenHeight() / 2.0f - height / 2.0f};
+
+    rotation = 0.0f;
+    targetRotation = 0.0f;
+
+    movementDirection = {0.0f, 0.0f};
+}

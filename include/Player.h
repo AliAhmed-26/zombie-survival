@@ -49,4 +49,6 @@ public:
     void draw() const override;
 
     void drawHealthBar() const;
+
+    void reset();
 };

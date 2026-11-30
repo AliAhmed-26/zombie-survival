@@ -38,6 +38,24 @@ Game::Game(
 {
 }
 
+void Game::setUsername(const std::string &name)
+{
+    username = name;
+}
+
+void Game::ResetGame()
+{
+    player.reset();
+    zombies.clear();
+    bullets.clear();
+
+    score = 0;
+    gameOver = false;
+    scoreSaved = false;
+
+    weapon.Reset();
+}
+
 // GAME TITLE
 void Game::drawGameTitle() const
 {
@@ -119,6 +137,13 @@ void Game::getRandomZombie()
 // HANDLE INPUT
 void Game::handleInput()
 {
+    if (waitForMouseRelease)
+    {
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+            return;
+
+        waitForMouseRelease = false;
+    }
     player.handleInput();
 
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
@@ -245,6 +270,14 @@ void Game::checkZombieAttacks(float deltaTime)
         {
             player.takeDamage(zombie->getDamage());
             zombie->startAttackCooldown();
+        }
+
+        if (player.getHealth() <= 0 && !gameOver)
+        {
+            gameOver = true;
+            gameOverScreen.SetFinalScore(score);
+            gameOverScreen.SaveHighScore(username);
+            scoreSaved = true;
         }
     }
 }
@@ -376,6 +409,24 @@ void Game::play()
 
         draw();
 
+        if (gameOver)
+        {
+            gameOverScreen.Draw();
+        }
         EndDrawing();
+
+        if (gameOverScreen.IsPlayAgainClicked())
+        {
+            gameOverScreen.ResetButtons();
+            ResetGame();
+
+            waitForMouseRelease = true;
+        }
+
+        if (gameOverScreen.IsLeaderboardClicked())
+        {
+            gameOverScreen.ResetButtons();
+            // Leaderboard integration after
+        }
     }
 }
