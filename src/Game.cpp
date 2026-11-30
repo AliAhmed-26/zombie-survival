@@ -186,6 +186,18 @@ void Game::updateBullets(float deltaTime)
     }
 }
 
+void Game::drawScore() const
+{
+    const char *scoreText = TextFormat("SCORE: %d", score);
+
+    DrawText(
+        scoreText,
+        GetScreenWidth() / 2 - MeasureText(scoreText, 20) / 2,
+        110,
+        20,
+        WHITE);
+}
+
 // BULLET-ZOMBIE COLLISION
 void Game::checkBulletCollisions()
 {
@@ -198,15 +210,17 @@ void Game::checkBulletCollisions()
 
         for (auto zombie = zombies.begin(); zombie != zombies.end();)
         {
-            if (CheckCollisionCircleRec(
-                    bullet.GetPosition(),
-                    bullet.GetRadius(),
-                    (*zombie)->getBounds()))
+            if (CheckCollisionCircleRec(bullet.GetPosition(), bullet.GetRadius(), (*zombie)->getBounds()))
             {
-                zombie = zombies.erase(zombie);
+                (*zombie)->takeDamage(bullet.GetDamage());
+
+                if ((*zombie)->getHealth() <= 0)
+                {
+                    score += (*zombie)->getScoreValue();
+                    zombies.erase(zombie);
+                }
 
                 bullet.Deactivate();
-
                 break;
             }
             else
@@ -338,6 +352,7 @@ void Game::draw()
 
     player.drawHealthBar();
     drawGameTitle();
+    drawScore();
     drawAmmo();
 }
 

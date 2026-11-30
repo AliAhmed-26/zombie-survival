@@ -19,8 +19,9 @@ private:
     std::vector<Bullet> bullets;
 
     float sendZombieTimer = 0.0f;
-    float sendZombieInterval = 5.0f;
+    float sendZombieInterval = 1.0f;
     int maxZombies = 80;
+    int score = 0;
 
 public:
     Game(
@@ -41,4 +42,5 @@ public:
     void play();
     void drawAmmo() const;
     void drawGameTitle() const;
+    void drawScore() const;
 };

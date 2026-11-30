@@ -7,6 +7,7 @@ class Zombie : public Enemy
 {
 protected:
     Texture2D texture;
+    int score;
 
 public:
     Zombie(Vector2 position_arg,
@@ -18,4 +19,6 @@ public:
            unsigned int damage_arg);
 
     void attack(Player &player); // When zombie attacks player
+    virtual int getScoreValue() const = 0;
+    
 };

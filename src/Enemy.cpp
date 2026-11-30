@@ -1,6 +1,7 @@
 #include "Enemy.h"
 #include <cmath>
 #include <iostream>
+#include "raymath.h"
 
 Enemy::Enemy(
     Vector2 position_arg,
@@ -149,4 +150,21 @@ void Enemy::updateCooldown(float dt)
 
     if (attackCooldown > 0.0f)
         attackCooldown -= dt;
+}
+
+void Enemy::drawHealthBarEnemy() const
+{
+    Rectangle bounds = getBounds();
+
+    float barWidth = 60.0f; // bar ki width
+    float barHeight = 4.0f; // bar ki height
+
+    float barX = bounds.x + (bounds.width - barWidth) / 2.0f + 20.0f;
+    float barY = bounds.y - 6.0f; // zombie ke upar gap
+
+    float ratio = (float)health / maxHealth;
+    ratio = Clamp(ratio, 0.0f, 1.0f);
+
+    DrawRectangle(barX, barY, barWidth, barHeight, DARKGRAY);
+    DrawRectangle(barX, barY, barWidth * ratio, barHeight, GREEN);
 }

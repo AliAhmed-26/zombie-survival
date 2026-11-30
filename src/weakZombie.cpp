@@ -4,7 +4,7 @@
 
 WeakZombie::WeakZombie(Vector2 position_arg)
     : Zombie(position_arg,
-             30.0f,   // Speed
+             90.0f,  // Speed
              GREEN,  // Color
              130.0f, // Width
              130.0f, // Height
@@ -12,11 +12,16 @@ WeakZombie::WeakZombie(Vector2 position_arg)
              5       // Attack
       )
 {
+    score=10;
     texture = LoadTexture("assets/enemy/weak_zombie.png");
 }
 
 void WeakZombie::load()
 {
+}
+
+int WeakZombie::getScoreValue() const {
+    return score;
 }
 
 void WeakZombie::unload()
@@ -26,6 +31,9 @@ void WeakZombie::unload()
 
 void WeakZombie::draw() const
 {
+
+    drawHealthBarEnemy();
+
     DrawTexturePro(
         texture,
         {0, 0, (float)texture.width, (float)texture.height},
@@ -36,4 +44,5 @@ void WeakZombie::draw() const
         {0, 0},
         0.0f,
         WHITE);
+        
 }

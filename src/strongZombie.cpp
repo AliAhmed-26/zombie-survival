@@ -4,15 +4,21 @@
 
 StrongZombie::StrongZombie(Vector2 position_arg)
     : Zombie(position_arg,
-             20.0f, // Speed
-             RED,  // Color
+             90.0f,  // Speed
+             RED,    // Color
              150.0f, // Width
              150.0f, // Height
-             150,  // Health
-             20    // Attack
+             150,    // Health
+             20      // Attack
       )
 {
+    score=30;
     texture = LoadTexture("assets/enemy/strong_zombie.png");
+}
+
+int StrongZombie::getScoreValue() const 
+{
+    return score;
 }
 
 void StrongZombie::load()
@@ -26,6 +32,8 @@ void StrongZombie::unload()
 
 void StrongZombie::draw() const
 {
+
+    drawHealthBarEnemy();
 
     DrawTexturePro(
         texture,
