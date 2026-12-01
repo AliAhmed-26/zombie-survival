@@ -1,4 +1,3 @@
-
 #pragma once
 #include "raylib.h"
 #include <string>
@@ -6,22 +5,22 @@
 
 struct Score
 {
-    std::string playerName;
+    std::string username;
     int points;
 };
-
 class LeaderBoard
 {
 private:
     std::vector<Score> scores;
 
 public:
-    void addScore(std::string &playerName, int points); // Add a new player's score
+    void loadFromFile(const std::string& filename);             //Read scores from file
 
-    void sortScores(); // Bubble Sorting scores from highest to lowest
+    void saveToFile(const std::string& filename) const;         //Save scores to file
 
-    void draw() const; // To Draw leaderboard on screen
+    void addScore(std::string username, int points);          //Add new score
 
-    std::vector<Score> &getScores() const; // To return all scores
-    void clearScores();                    // Clear all scores
+    void sortScores();      //Sort scores in descending order
+
+    void draw() const;      //Display leaderboard
 };
