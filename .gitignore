@@ -56,6 +56,7 @@ compile_commands.json
 *.log
 *.bak
 *.swp
+users.txt
 
 # vcpkg
 vcpkg_installed/
@@ -72,3 +73,5 @@ raylib/
 
 # vscode folder
 .vscode/
+
+
