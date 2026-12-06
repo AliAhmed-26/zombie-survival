@@ -4,11 +4,11 @@
 
 StrongZombie::StrongZombie(Vector2 position_arg)
     : Zombie(position_arg,
-             90.0f,  // Speed
+             70.0f,  // Speed
              RED,    // Color
              150.0f, // Width
              150.0f, // Height
-             150,    // Health
+             50,    // Health
              20      // Attack
       )
 {

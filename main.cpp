@@ -49,9 +49,9 @@ int main()
                 25,
                 1.0f,
                 600.0f,
-                2.0f,
+                1.0f,
                 12,
-                60
+                100
             );
 
             // Logged-in username Game ko pass karo

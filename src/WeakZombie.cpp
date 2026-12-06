@@ -8,7 +8,7 @@ WeakZombie::WeakZombie(Vector2 position_arg)
              GREEN,  // Color
              130.0f, // Width
              130.0f, // Height
-             50,     // Health
+             25,     // Health
              5       // Attack
       )
 {

@@ -21,7 +21,7 @@ private:
     std::vector<Bullet> bullets;
 
     float sendZombieTimer = 0.0f;
-    float sendZombieInterval = 1.0f;
+    float sendZombieInterval = 5.0f;
     int maxZombies = 80;
     int score = 0;
     GameOverScreen gameOverScreen;
