@@ -11,17 +11,8 @@ LoginScreen::LoginScreen(const std::string &path, float width_arg, float height_
                                                                                        usernameInputX{panelX + (panelWidth - inputWidth) / 2},
                                                                                        usernameInputY{panelY + 220},
 
-                                                                                       passwordInputX{panelX + (panelWidth - inputWidth) / 2},
-                                                                                       passwordInputY{usernameInputY + 115},
-
-                                                                                       buttonWidth{280},
-                                                                                       buttonHeight{60},
-                                                                                       buttonX{panelX + (panelWidth - buttonWidth) / 2},
-                                                                                       buttonY{passwordInputY + 95},
-
-                                                                                       switchTextWidth{0},
-                                                                                       switchTextX{0},
-                                                                                       switchTextY{buttonY + buttonHeight + 25}, message{}, messageColor{WHITE}
+                                                                                       passwordInputX{panelX + (panelWidth - inputWidth) / 2}, passwordInputY{usernameInputY + 115}, confirmPasswordInputX{panelX + (panelWidth - inputWidth) / 2}, confirmPasswordInputY{passwordInputY + 90}, buttonWidth{280},
+                                                                                       buttonHeight{60}, buttonX{panelX + (panelWidth - buttonWidth) / 2}, buttonY{passwordInputY + 95}, switchTextWidth{0}, switchTextX{0}, switchTextY{buttonY + buttonHeight + 15}, message{}, messageColor{WHITE}
 {
     if (!IsTextureValid(background_texture))
     {
@@ -201,6 +192,58 @@ void LoginScreen::draw() const
             SKYBLUE);
     }
 
+    // CONFIRM PASSWORD FIELD (REGISTER MODE ONLY)
+    if (!isLoginMode)
+    {
+        DrawText(
+            "CONFIRM PASSWORD",
+            confirmPasswordInputX,
+            confirmPasswordInputY - 25,
+            18,
+            LIGHTGRAY);
+
+        Rectangle confirmPasswordBox = {
+            (float)confirmPasswordInputX,
+            (float)confirmPasswordInputY,
+            (float)inputWidth,
+            (float)inputHeight};
+
+        DrawRectangleRounded(
+            confirmPasswordBox,
+            0.18f,
+            8,
+            Color{30, 41, 59, 255});
+
+        DrawRectangleRoundedLinesEx(
+            confirmPasswordBox,
+            0.18f,
+            8,
+            confirmPasswordActive ? 2.5f : 1.0f,
+            confirmPasswordActive ? SKYBLUE : GRAY);
+
+        std::string maskedConfirmPassword(
+            confirmPassword.length(), '*');
+
+        DrawText(
+            maskedConfirmPassword.c_str(),
+            confirmPasswordInputX + 18,
+            confirmPasswordInputY + 17,
+            20,
+            WHITE);
+
+        if (confirmPasswordActive && std::fmod(GetTime(), 1.0) < 0.5)
+        {
+            int cursorX = confirmPasswordInputX + 18 +
+                          MeasureText(maskedConfirmPassword.c_str(), 20);
+
+            DrawLine(
+                cursorX,
+                confirmPasswordInputY + 15,
+                cursorX,
+                confirmPasswordInputY + 40,
+                SKYBLUE);
+        }
+    }
     // LOGIN / REGISTER BUTTON
     Vector2 mousePosition = GetMousePosition();
 
@@ -271,97 +314,144 @@ void LoginScreen::handleInput()
 {
     Vector2 mousePosition = GetMousePosition();
 
-    // FOR CHECKING WHETHER THE MOUSE IS INSIDE THE USERNAME INPUT BOX
-    bool usernameClicked = CheckCollisionPointRec(mousePosition, Rectangle{float(usernameInputX), float(usernameInputY), float(inputWidth), float(inputHeight)});
+    Rectangle usernameBox = {
+        (float)usernameInputX,
+        (float)usernameInputY,
+        (float)inputWidth,
+        (float)inputHeight};
 
-    // FOR CHECKING WHETHER THE MOUSE IS INSIDE THE USERNAME INPUT BOX
-    bool passwordClicked = CheckCollisionPointRec(mousePosition, Rectangle{float(passwordInputX), float(passwordInputY), float(inputWidth), float(inputHeight)});
+    Rectangle passwordBox = {
+        (float)passwordInputX,
+        (float)passwordInputY,
+        (float)inputWidth,
+        (float)inputHeight};
 
-    // FOR CHECKING WHETHER THE USERNAME OR PASSWORD INPUT BOX CLICKED OR NOT
+    Rectangle confirmPasswordBox = {
+        (float)confirmPasswordInputX,
+        (float)confirmPasswordInputY,
+        (float)inputWidth,
+        (float)inputHeight};
+
+    bool usernameClicked =
+        CheckCollisionPointRec(mousePosition, usernameBox);
+
+    bool passwordClicked =
+        CheckCollisionPointRec(mousePosition, passwordBox);
+
+    bool confirmPasswordClicked =
+        !isLoginMode &&
+        CheckCollisionPointRec(mousePosition, confirmPasswordBox);
+
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
-        if (usernameClicked)
-        {
-            usernameActive = true;
-            passwordActive = false;
-        }
-
-        else if (passwordClicked)
-        {
-            passwordActive = true;
-            usernameActive = false;
-        }
-
-        else
-        {
-            usernameActive = false;
-            passwordActive = false;
-        }
+        usernameActive = usernameClicked;
+        passwordActive = passwordClicked;
+        confirmPasswordActive = confirmPasswordClicked;
     }
 
-    // FOR APPENDING/ENTERING THE CHARACTERS
+    // Character input
     int key = 0;
+
     while ((key = GetCharPressed()) > 0)
     {
         if (usernameActive && username.length() < 20)
         {
-            username += char(key);
+            username += (char)key;
         }
-
         else if (passwordActive && password.length() < 20)
         {
-            password += char(key);
+            password += (char)key;
+        }
+        else if (confirmPasswordActive &&
+                 confirmPassword.length() < 20)
+        {
+            confirmPassword += (char)key;
         }
     }
 
-    // FOR HANDLIG THE BACKSPACE
-    if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE))
+    // Backspace
+    if (IsKeyPressed(KEY_BACKSPACE) ||
+        IsKeyPressedRepeat(KEY_BACKSPACE))
     {
-        if (usernameActive && username != "")
+        if (usernameActive && !username.empty())
         {
             username.pop_back();
         }
-
-        else if (passwordActive && password != "")
+        else if (passwordActive && !password.empty())
         {
             password.pop_back();
         }
+        else if (confirmPasswordActive &&
+                 !confirmPassword.empty())
+        {
+            confirmPassword.pop_back();
+        }
     }
 
-    // FOR CHANGING THE CURSOR
-    if (usernameClicked || passwordClicked)
+    // Cursor
+    if (usernameClicked || passwordClicked ||
+        confirmPasswordClicked)
     {
         SetMouseCursor(MOUSE_CURSOR_IBEAM);
     }
-
     else
     {
         SetMouseCursor(MOUSE_CURSOR_DEFAULT);
     }
 
-    // CHECK IF MOUSE IS OVER BUTTON
-    bool mouseOverButton = CheckCollisionPointRec(mousePosition, Rectangle{(float)buttonX, (float)buttonY, (float)buttonWidth, (float)buttonHeight});
+    // Dynamic button position
+    buttonY = isLoginMode
+                  ? passwordInputY + 95
+                  : confirmPasswordInputY + 85;
 
-    // CALCULATE SWITCH TEXT DIMENSIONS
-    std::string switchText = isLoginMode ? "Don't have an account? Register here" : "Already have an account? Login here";
-    switchTextWidth = MeasureText(switchText.c_str(), 20);
+    switchTextY = buttonY + buttonHeight + 15;
+
+    Rectangle button = {
+        (float)buttonX,
+        (float)buttonY,
+        (float)buttonWidth,
+        (float)buttonHeight};
+
+    bool mouseOverButton =
+        CheckCollisionPointRec(mousePosition, button);
+
+    // Switch text dimensions
+    std::string switchText = isLoginMode
+                                 ? "Don't have an account? Register here"
+                                 : "Already have an account? Login here";
+
+    switchTextWidth = MeasureText(switchText.c_str(), 18);
     switchTextX = panelX + (panelWidth - switchTextWidth) / 2;
 
-    // CHECK IF MOUSE IS OVER SWITCH TEXT
-    bool mouseOverSwitchText = CheckCollisionPointRec(mousePosition, Rectangle{(float)switchTextX, (float)switchTextY, (float)switchTextWidth, 25});
+    Rectangle switchBox = {
+        (float)switchTextX,
+        (float)switchTextY,
+        (float)switchTextWidth,
+        25};
 
-    // HANDLE SWITCH TEXT CLICK
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && mouseOverSwitchText)
+    bool mouseOverSwitchText =
+        CheckCollisionPointRec(mousePosition, switchBox);
+
+    // Switch Login / Register
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+        mouseOverSwitchText)
     {
         isLoginMode = !isLoginMode;
 
         username.clear();
         password.clear();
+        confirmPassword.clear();
 
         usernameActive = true;
         passwordActive = false;
+        confirmPasswordActive = false;
+
+        message.clear();
     }
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && mouseOverButton)
+
+    // Login / Register button
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+        mouseOverButton)
     {
         if (isLoginMode)
         {
@@ -432,9 +522,18 @@ void LoginScreen::validateLogin()
 bool LoginScreen::registerUser()
 {
     // CHECK EMPTY FIELDS
-    if (username.empty() || password.empty())
+    if (username.empty() || password.empty() ||
+        confirmPassword.empty())
     {
-        message = "Username and password cannot be empty!";
+        message = "Please fill all fields!";
+        messageColor = RED;
+        return false;
+    }
+
+    // CHECK PASSWORD MATCH
+    if (password != confirmPassword)
+    {
+        message = "Passwords do not match!";
         messageColor = RED;
         return false;
     }
@@ -486,6 +585,8 @@ bool LoginScreen::registerUser()
 
     usernameActive = true;
     passwordActive = false;
+    confirmPassword.clear();
+    confirmPasswordActive = false;
 
     return true;
 }
