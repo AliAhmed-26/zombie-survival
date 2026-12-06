@@ -73,5 +73,5 @@ raylib/
 # vscode folder
 .vscode/
 
-.txt
-
+users.txt
+highscores.txt
