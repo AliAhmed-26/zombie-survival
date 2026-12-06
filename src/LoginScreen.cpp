@@ -1,140 +1,281 @@
 #include "../include/LoginScreen.h"
 
-LoginScreen::LoginScreen(const std::string &path,float width_arg,float height_arg):width{width_arg},height{height_arg},username{}, password{}, usernameActive{true}, passwordActive{false}, loginSuccessful{false}, registrationSuccessful{false}, isLoginMode{true}, background_texture{LoadTexture(path.c_str())},panelWidth{900},panelHeight{600},panelX{(int(width_arg)-panelWidth)/2},panelY{(int(height_arg)-panelHeight)/2},inputWidth{800},inputHeight{50},usernameInputX{panelX + (panelWidth-inputWidth)/2},usernameInputY{panelY + 170},passwordInputX{panelX + (panelWidth-inputWidth)/2},passwordInputY{usernameInputY + 110},buttonWidth{300},buttonHeight{65},buttonX{panelX+(panelWidth-buttonWidth)/2},buttonY{passwordInputY + 100},switchTextWidth{0},switchTextX{0},switchTextY{buttonY + buttonHeight + 20},message{},messageColor{WHITE}
+LoginScreen::LoginScreen(const std::string &path, float width_arg, float height_arg) : width{width_arg}, height{height_arg}, username{}, password{}, usernameActive{true}, passwordActive{false}, loginSuccessful{false}, registrationSuccessful{false}, isLoginMode{true}, background_texture{LoadTexture(path.c_str())}, panelWidth{650},
+                                                                                       panelHeight{650},
+                                                                                       panelX{(int(width_arg) - panelWidth) / 2},
+                                                                                       panelY{(int(height_arg) - panelHeight) / 2},
+
+                                                                                       inputWidth{480},
+                                                                                       inputHeight{55},
+
+                                                                                       usernameInputX{panelX + (panelWidth - inputWidth) / 2},
+                                                                                       usernameInputY{panelY + 220},
+
+                                                                                       passwordInputX{panelX + (panelWidth - inputWidth) / 2},
+                                                                                       passwordInputY{usernameInputY + 115},
+
+                                                                                       buttonWidth{280},
+                                                                                       buttonHeight{60},
+                                                                                       buttonX{panelX + (panelWidth - buttonWidth) / 2},
+                                                                                       buttonY{passwordInputY + 95},
+
+                                                                                       switchTextWidth{0},
+                                                                                       switchTextX{0},
+                                                                                       switchTextY{buttonY + buttonHeight + 25}, message{}, messageColor{WHITE}
 {
     if (!IsTextureValid(background_texture))
     {
         TraceLog(LOG_ERROR, "Failed to load login screen texture: %s", path.c_str());
     }
 }
-
 void LoginScreen::draw() const
 {
-    // FOR BACKGROUND IMAGE
-    DrawTexture(background_texture, 0, 0, WHITE);
+    float screenWidth = (float)GetScreenWidth();
+    float screenHeight = (float)GetScreenHeight();
 
-    // FOR DARK RECTANGLE
-    DrawRectangle(0,0,width,height,Fade(BLACK,0.5f));
+    // BACKGROUND
+    Rectangle source = {
+        0, 0,
+        (float)background_texture.width,
+        (float)background_texture.height};
 
-    // FOR LOGIN PANEL
-    DrawRectangleRounded(Rectangle{float(panelX),float(panelY),float(panelWidth),float(panelHeight)},0.2f,8,Fade(BLACK,0.8));
+    Rectangle destination = {
+        0, 0,
+        screenWidth,
+        screenHeight};
 
-    // FOR TITLE
-    int const textWidth = MeasureText("Zombie Survival Game",35);
-    int const textX = panelX + (panelWidth-textWidth)/2;
-    int const textY = panelY + 35;
-    DrawText("Zombie Survival Game",textX,textY,40,WHITE);
+    DrawTexturePro(
+        background_texture,
+        source,
+        destination,
+        {0, 0},
+        0.0f,
+        WHITE);
 
-    // FOR USERNAME INPUT BOX
-    DrawRectangleRounded(Rectangle{float(usernameInputX),float(usernameInputY),float(inputWidth),float(inputHeight)},0.2f,8,LIGHTGRAY);
+    // DARK OVERLAY
+    DrawRectangle(
+        0, 0,
+        (int)screenWidth,
+        (int)screenHeight,
+        Fade(BLACK, 0.65f));
 
-    // FOR BORDER WHEN ACTIVE
-    if (usernameActive)
+    // LOGIN PANEL
+    Rectangle panel = {
+        (float)panelX,
+        (float)panelY,
+        (float)panelWidth,
+        (float)panelHeight};
+
+    DrawRectangleRounded(
+        panel,
+        0.08f,
+        12,
+        Fade(Color{15, 23, 42, 255}, 0.96f));
+
+    DrawRectangleRoundedLinesEx(
+        panel,
+        0.08f,
+        12,
+        2.0f,
+        Fade(SKYBLUE, 0.8f));
+
+    // TITLE
+    const char *title = "ZOMBIE SURVIVAL";
+
+    DrawText(
+        title,
+        panelX + (panelWidth - MeasureText(title, 38)) / 2,
+        panelY + 55,
+        38,
+        SKYBLUE);
+
+    const char *subtitle = isLoginMode
+                               ? "Welcome back! Login to continue"
+                               : "Create your account";
+
+    DrawText(
+        subtitle,
+        panelX + (panelWidth - MeasureText(subtitle, 18)) / 2,
+        panelY + 115,
+        18,
+        LIGHTGRAY);
+
+    // USERNAME LABEL
+    DrawText(
+        "USERNAME",
+        usernameInputX,
+        usernameInputY - 35,
+        18,
+        LIGHTGRAY);
+
+    // USERNAME INPUT
+    Rectangle usernameBox = {
+        (float)usernameInputX,
+        (float)usernameInputY,
+        (float)inputWidth,
+        (float)inputHeight};
+
+    DrawRectangleRounded(
+        usernameBox,
+        0.18f,
+        8,
+        Color{30, 41, 59, 255});
+
+    DrawRectangleRoundedLinesEx(
+        usernameBox,
+        0.18f,
+        8,
+        usernameActive ? 2.5f : 1.0f,
+        usernameActive ? SKYBLUE : GRAY);
+
+    DrawText(
+        username.c_str(),
+        usernameInputX + 18,
+        usernameInputY + 17,
+        20,
+        WHITE);
+
+    // USERNAME CURSOR
+    if (usernameActive && std::fmod(GetTime(), 1.0) < 0.5)
     {
-        DrawRectangleRoundedLines(Rectangle{(float)usernameInputX, (float)usernameInputY,(float)inputWidth, (float)inputHeight},0.3f,5,BLUE);
+        int cursorX = usernameInputX + 18 +
+                      MeasureText(username.c_str(), 20);
+
+        DrawLine(
+            cursorX,
+            usernameInputY + 15,
+            cursorX,
+            usernameInputY + 40,
+            SKYBLUE);
     }
 
-    // FOR USERNAME LABEL
-    int const usernameLabelX = usernameInputX;
-    int const usernameLabelY = usernameInputY - 35;
-    DrawText("Username",usernameLabelX,usernameLabelY,25,WHITE);
+    // PASSWORD LABEL
+    DrawText(
+        "PASSWORD",
+        passwordInputX,
+        passwordInputY - 35,
+        18,
+        LIGHTGRAY);
 
-    // FOR PASSWORD INPUT BOX
-    DrawRectangleRounded(Rectangle{float(passwordInputX),float(passwordInputY),float(inputWidth),float(inputHeight)},0.2f,8,LIGHTGRAY);
-    // FOR BORDER WHEN ACTIVE
-    if (passwordActive)
+    // PASSWORD INPUT
+    Rectangle passwordBox = {
+        (float)passwordInputX,
+        (float)passwordInputY,
+        (float)inputWidth,
+        (float)inputHeight};
+
+    DrawRectangleRounded(
+        passwordBox,
+        0.18f,
+        8,
+        Color{30, 41, 59, 255});
+
+    DrawRectangleRoundedLinesEx(
+        passwordBox,
+        0.18f,
+        8,
+        passwordActive ? 2.5f : 1.0f,
+        passwordActive ? SKYBLUE : GRAY);
+
+    // MASKED PASSWORD
+    std::string maskedPassword(password.length(), '*');
+
+    DrawText(
+        maskedPassword.c_str(),
+        passwordInputX + 18,
+        passwordInputY + 17,
+        20,
+        WHITE);
+
+    // PASSWORD CURSOR
+    if (passwordActive && std::fmod(GetTime(), 1.0) < 0.5)
     {
-        DrawRectangleRoundedLines(Rectangle{(float)passwordInputX, (float)passwordInputY,(float)inputWidth, (float)inputHeight},0.3f,5,BLUE);
+        int cursorX = passwordInputX + 18 +
+                      MeasureText(maskedPassword.c_str(), 20);
+
+        DrawLine(
+            cursorX,
+            passwordInputY + 15,
+            cursorX,
+            passwordInputY + 40,
+            SKYBLUE);
     }
 
-    // FOR PASSWORD LABEL
-    int const passwordLabelX = passwordInputX;
-    int const passwordLabelY = passwordInputY - 35;
-    DrawText("Password",passwordLabelX,passwordLabelY,25,WHITE);
-
-    // FOR TEXT INSIDE USERNAME INPUT BOX
-    DrawText(username.c_str(),usernameInputX + 15,usernameInputY + 15,20,BLACK);
-    // FOR CURSOR
-    if (usernameActive)
-    {
-        int cursorX = usernameInputX + 15 + MeasureText(username.c_str(), 20);
-        int cursorY = usernameInputY + 15;
-        if (std::fmod(GetTime(), 1.0) < 0.5)
-        {
-            DrawLine(cursorX, cursorY, cursorX, cursorY + 25, BLACK);
-        }
-    }
-
-    // FOR TEXT INSIDE PASSWORD INPUT BOX
-    std::string maskedPassword = "";
-    for (size_t i = 0; i < password.length(); i++)
-    {
-        maskedPassword += "*";
-    }
-
-    DrawText(maskedPassword.c_str(),passwordInputX + 15,passwordInputY + 15,20,BLACK);
-    // FOR CURSOR
-    if (passwordActive)
-    {
-        int cursorX = passwordInputX + 15 + MeasureText(maskedPassword.c_str(), 20);
-        int cursorY = passwordInputY + 15;
-
-        if (std::fmod(GetTime(), 1.0) < 0.5)
-        {
-            DrawLine(cursorX, cursorY, cursorX, cursorY + 25, BLACK);
-        }
-    }
-
-    // GET MOUSE POSITION
+    // LOGIN / REGISTER BUTTON
     Vector2 mousePosition = GetMousePosition();
 
-    // CHECK IF MOUSE IS OVER BUTTON
-    bool mouseOverButton = CheckCollisionPointRec(mousePosition,Rectangle{(float)buttonX,(float)buttonY,(float)buttonWidth,(float)buttonHeight});
+    Rectangle button = {
+        (float)buttonX,
+        (float)buttonY,
+        (float)buttonWidth,
+        (float)buttonHeight};
 
-    // CHANGE BUTTON COLOR
-    Color buttonColor = mouseOverButton? DARKBLUE : BLUE;
-    
-    // FOR DRAW BUTTON
-    DrawRectangleRounded(Rectangle{(float)buttonX,(float)buttonY,(float)buttonWidth,(float)buttonHeight},0.3f,8,buttonColor);
+    bool mouseOverButton =
+        CheckCollisionPointRec(mousePosition, button);
 
-    // FOR TEXT INSIDE BUTTON
-    std::string buttonText = isLoginMode ? "LOGIN" : "REGISTER";
-    int buttonTextWidth = MeasureText(buttonText.c_str(), 35);
-    int buttonTextX = buttonX + (buttonWidth - buttonTextWidth) / 2;
-    int buttonTextY = buttonY + (buttonHeight - 35) / 2;
+    Color buttonColor = mouseOverButton
+                            ? Color{0, 140, 220, 255}
+                            : Color{0, 100, 180, 255};
 
-    DrawText(buttonText.c_str(), buttonTextX, buttonTextY, 35, WHITE);
+    DrawRectangleRounded(
+        button,
+        0.2f,
+        10,
+        buttonColor);
 
-    // TEXT TO SWITCH BETWEEN LOGIN AND REGISTER
+    DrawRectangleRoundedLinesEx(
+        button,
+        0.2f,
+        10,
+        1.5f,
+        SKYBLUE);
+
+    const char *buttonText = isLoginMode
+                                 ? "LOGIN"
+                                 : "REGISTER";
+
+    DrawText(
+        buttonText,
+        buttonX + (buttonWidth - MeasureText(buttonText, 25)) / 2,
+        buttonY + 17,
+        25,
+        WHITE);
+
+    // SWITCH LOGIN / REGISTER
     std::string switchText = isLoginMode
-        ? "Don't have an account? Register here"
-        : "Already have an account? Login here";
+                                 ? "Don't have an account? Register here"
+                                 : "Already have an account? Login here";
 
-    // CALCULATE TEXT WIDTH
-    int switchTextWidth = MeasureText(switchText.c_str(), 20);
+    int switchWidth = MeasureText(switchText.c_str(), 18);
 
-    // CENTER THE TEXT
-    int switchTextX = panelX + (panelWidth - switchTextWidth) / 2;
+    int switchX = panelX + (panelWidth - switchWidth) / 2;
 
-    // DRAW THE TEXT
-    DrawText(switchText.c_str(),switchTextX,switchTextY,20,WHITE);
+    DrawText(
+        switchText.c_str(),
+        switchX,
+        switchTextY,
+        18,
+        SKYBLUE);
 
-    int messageWidth = MeasureText(message.c_str(), 20);
-    int messageX = panelX + (panelWidth - messageWidth) / 2;
+    // MESSAGE
+    int messageWidth = MeasureText(message.c_str(), 18);
 
-    DrawText(message.c_str(),messageX,switchTextY + 40,20,messageColor);
-
+    DrawText(
+        message.c_str(),
+        panelX + (panelWidth - messageWidth) / 2,
+        switchTextY + 40,
+        18,
+        messageColor);
 }
-
 void LoginScreen::handleInput()
 {
     Vector2 mousePosition = GetMousePosition();
 
     // FOR CHECKING WHETHER THE MOUSE IS INSIDE THE USERNAME INPUT BOX
-    bool usernameClicked = CheckCollisionPointRec(mousePosition,Rectangle{float(usernameInputX),float(usernameInputY),float(inputWidth),float(inputHeight)});
+    bool usernameClicked = CheckCollisionPointRec(mousePosition, Rectangle{float(usernameInputX), float(usernameInputY), float(inputWidth), float(inputHeight)});
 
     // FOR CHECKING WHETHER THE MOUSE IS INSIDE THE USERNAME INPUT BOX
-    bool passwordClicked = CheckCollisionPointRec(mousePosition,Rectangle{float(passwordInputX),float(passwordInputY),float(inputWidth),float(inputHeight)});
+    bool passwordClicked = CheckCollisionPointRec(mousePosition, Rectangle{float(passwordInputX), float(passwordInputY), float(inputWidth), float(inputHeight)});
 
     // FOR CHECKING WHETHER THE USERNAME OR PASSWORD INPUT BOX CLICKED OR NOT
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
@@ -180,12 +321,11 @@ void LoginScreen::handleInput()
         {
             username.pop_back();
         }
-        
+
         else if (passwordActive && password != "")
         {
             password.pop_back();
         }
-        
     }
 
     // FOR CHANGING THE CURSOR
@@ -200,28 +340,15 @@ void LoginScreen::handleInput()
     }
 
     // CHECK IF MOUSE IS OVER BUTTON
-    bool mouseOverButton = CheckCollisionPointRec(mousePosition,Rectangle{(float)buttonX,(float)buttonY,(float)buttonWidth,(float)buttonHeight});
-
-    // HANDLE BUTTON CLICK
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && mouseOverButton)
-    {
-        if (isLoginMode)
-        {
-            // validateLogin();
-        }
-        else
-        {
-            registerUser();
-        }
-    }
+    bool mouseOverButton = CheckCollisionPointRec(mousePosition, Rectangle{(float)buttonX, (float)buttonY, (float)buttonWidth, (float)buttonHeight});
 
     // CALCULATE SWITCH TEXT DIMENSIONS
-    std::string switchText = isLoginMode? "Don't have an account? Register here": "Already have an account? Login here";
+    std::string switchText = isLoginMode ? "Don't have an account? Register here" : "Already have an account? Login here";
     switchTextWidth = MeasureText(switchText.c_str(), 20);
     switchTextX = panelX + (panelWidth - switchTextWidth) / 2;
 
     // CHECK IF MOUSE IS OVER SWITCH TEXT
-    bool mouseOverSwitchText = CheckCollisionPointRec(mousePosition,Rectangle{(float)switchTextX,(float)switchTextY,(float)switchTextWidth,25});
+    bool mouseOverSwitchText = CheckCollisionPointRec(mousePosition, Rectangle{(float)switchTextX, (float)switchTextY, (float)switchTextWidth, 25});
 
     // HANDLE SWITCH TEXT CLICK
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && mouseOverSwitchText)
@@ -246,7 +373,6 @@ void LoginScreen::handleInput()
         }
     }
 }
-
 
 void LoginScreen::validateLogin()
 {
@@ -302,7 +428,6 @@ void LoginScreen::validateLogin()
         messageColor = RED;
     }
 }
-
 
 bool LoginScreen::registerUser()
 {
@@ -371,37 +496,12 @@ LoginScreen::~LoginScreen()
     UnloadTexture(background_texture);
 }
 
-
-#include "raylib.h"
-#include "../include/LoginScreen.h"
-
-int main()
+bool LoginScreen::isLoginSuccessful() const
 {
-    const int screenWidth = 1672;
-    const int screenHeight = 941;
+    return loginSuccessful;
+}
 
-    InitWindow(screenWidth, screenHeight, "Zombie Game - Login Test");
-    SetTargetFPS(60);
-
-    LoginScreen loginScreen{
-        "assets/environment/map.png",
-        (float)screenWidth,
-        (float)screenHeight
-    };
-
-    while (!WindowShouldClose())
-    {
-        loginScreen.handleInput();
-
-        BeginDrawing();
-        ClearBackground(BLACK);
-
-        loginScreen.draw();
-
-        EndDrawing();
-    }
-
-    CloseWindow();
-
-    return 0;
+std::string LoginScreen::getLoggedInUsername() const
+{
+    return username;
 }

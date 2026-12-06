@@ -52,6 +52,7 @@ void Game::ResetGame()
     score = 0;
     gameOver = false;
     scoreSaved = false;
+    showLeaderboard = false;
 
     weapon.Reset();
 }
@@ -271,17 +272,19 @@ void Game::checkZombieAttacks(float deltaTime)
             player.takeDamage(zombie->getDamage());
             zombie->startAttackCooldown();
         }
+    }
 
-        if (player.getHealth() <= 0 && !gameOver)
-        {
-            gameOver = true;
-            gameOverScreen.SetFinalScore(score);
-            gameOverScreen.SaveHighScore(username);
-            scoreSaved = true;
-        }
+    // Check player death after all zombie attacks
+    if (player.getHealth() <= 0 && !gameOver)
+    {
+        gameOver = true;
+
+        gameOverScreen.SetFinalScore(score);
+        gameOverScreen.SaveHighScore(username);
+        leaderboard.loadFromFile("highscores.txt");
+        scoreSaved = true;
     }
 }
-
 // AMMO
 void Game::drawAmmo() const
 
@@ -396,37 +399,74 @@ void Game::play()
     {
         float deltaTime = GetFrameTime();
 
-        // INPUT
-        handleInput();
+        if (!gameOver)
+        {
+            handleInput();
+            update(deltaTime);
+        }
 
-        // UPDATE
-        update(deltaTime);
-
-        // DRAW
         BeginDrawing();
-
         ClearBackground(BLACK);
 
-        draw();
-
-        if (gameOver)
+        if (gameOver && showLeaderboard)
         {
-            gameOverScreen.Draw();
+            draw();
+            leaderboard.draw();
         }
+        else
+        {
+            draw();
+
+            if (gameOver)
+            {
+                gameOverScreen.Draw();
+            }
+        }
+
         EndDrawing();
 
-        if (gameOverScreen.IsPlayAgainClicked())
+        // PLAY AGAIN
+        if (gameOver && !showLeaderboard &&
+            gameOverScreen.IsPlayAgainClicked())
         {
             gameOverScreen.ResetButtons();
+
+            showLeaderboard = false;
             ResetGame();
 
             waitForMouseRelease = true;
         }
 
-        if (gameOverScreen.IsLeaderboardClicked())
+        // OPEN LEADERBOARD
+        if (gameOver && !showLeaderboard &&
+            gameOverScreen.IsLeaderboardClicked())
         {
             gameOverScreen.ResetButtons();
-            // Leaderboard integration after
+
+            leaderboard.loadFromFile("highscores.txt");
+            showLeaderboard = true;
+        }
+
+        // BACK BUTTON
+        // BACK BUTTON
+        if (gameOver && showLeaderboard &&
+            IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        {
+            Vector2 mouse = GetMousePosition();
+
+            float panelHeight = 650.0f;
+            float panelY = (GetScreenHeight() - panelHeight) / 2.0f;
+
+            Rectangle backButton = {
+                GetScreenWidth() / 2.0f - 75.0f,
+                panelY + 570.0f,
+                150.0f,
+                50.0f};
+
+            if (CheckCollisionPointRec(mouse, backButton))
+            {
+                showLeaderboard = false;
+            }
         }
     }
 }

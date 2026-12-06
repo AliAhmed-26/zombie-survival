@@ -8,6 +8,7 @@
 #include "Bullet.h"
 #include <memory>
 #include "GameOverScreen.h"
+#include "LeaderBoard.h"
 
 class Game
 {
@@ -27,7 +28,9 @@ private:
     bool gameOver = false;
     bool scoreSaved = false;
     std::string username;
-    bool waitForMouseRelease = false;
+    bool waitForMouseRelease = true;
+    LeaderBoard leaderboard;
+    bool showLeaderboard = false;
 
 public:
     Game(

@@ -98,38 +98,25 @@ Rectangle Enemy::getBounds() const
 
 void Enemy::move(float dt, const std::vector<Rectangle> &obstacles)
 {
-
     float moveX = movementDirection.x * speed * dt;
     float moveY = movementDirection.y * speed * dt;
 
-    // Try moving horizontally
+    // Horizontal movement
     Rectangle nextBounds = getBounds();
     nextBounds.x += moveX;
-    nextBounds.y += moveY;
 
     if (canMoveTo(nextBounds, obstacles))
     {
         position.x += moveX;
     }
 
-    // Try moving vertically
+    // Vertical movement
+    nextBounds = getBounds();
+    nextBounds.y += moveY;
 
-    else
+    if (canMoveTo(nextBounds, obstacles))
     {
-        nextBounds = getBounds();
-        nextBounds.x += moveX;
-        if (canMoveTo(nextBounds, obstacles))
-        {
-            position.x += moveX;
-        }
-
-        nextBounds = getBounds();
-        nextBounds.y += moveY;
-
-        if (canMoveTo(nextBounds, obstacles))
-        {
-            position.y += moveY;
-        }
+        position.y += moveY;
     }
 
     checkBoundary();
